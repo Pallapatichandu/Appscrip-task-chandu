@@ -1,66 +1,100 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useState, useEffect } from "react";
+import Header from "@/components/Header";
+import Sidebar from "@/components/Sidebar";
+import ProductCard from "@/components/ProductCard";
+import Footer from "@/components/Footer";
+import "../styles/plp.css";
 
 export default function Home() {
+  const [products, setProducts] = useState([]);
+  const [showFilter, setShowFilter] = useState(true);
+
+  const [showSort, setShowSort] = useState(false);
+  const [selectedSort, setSelectedSort] = useState("RECOMMENDED");
+
+  useEffect(() => {
+    fetch("https://fakestoreapi.com/products")
+      .then(res => res.json())
+      .then(data => setProducts(data));
+  }, []);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <>
+      <Header />
+      <div className="breadcrumb">
+  <span className="home">HOME</span>
+  <span className="divider">|</span>
+  <span className="shop">SHOP</span>
+</div>
+
+      {/* TITLE */}
+      <section className="title">
+        <h1>DISCOVER OUR PRODUCTS</h1>
+        <p>Lorem ipsum dolor sit amet consectetur.</p>
+      </section>
+      <div className="topbar">
+
+        <div className="left-top">
+          <span>3425 ITEMS</span>
+
+          <span
+            className="hide"
+            onClick={() => setShowFilter(!showFilter)}
           >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+             {showFilter ? "< HIDE FILTER" : "SHOW FILTER >"}
+          </span>
         </div>
-      </main>
-    </div>
+        <div className="sort-container">
+          <span onClick={() => setShowSort(!showSort)}>
+            {selectedSort} ▼
+          </span>
+
+          {showSort && (
+            <div className="dropdown">
+              {[
+                "RECOMMENDED",
+                "NEWEST FIRST",
+                "POPULAR",
+                "PRICE : HIGH TO LOW",
+                "PRICE : LOW TO HIGH"
+              ].map((option) => (
+                <p
+                  key={option}
+                  onClick={() => {
+                    setSelectedSort(option);
+                    setShowSort(false);
+                  }}
+                  className={selectedSort === option ? "active" : ""}
+                >
+                  {selectedSort === option ? "✔ " : ""}
+                  {option}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+
+      </div>
+      <div className="container">
+        <div className={`sidebar-wrapper ${showFilter ? "" : "hide-sidebar"}`}>
+          <Sidebar />
+        </div>
+        <section className={`products ${showFilter ? "" : "full"}`}>
+         {products.map((item, index) => (
+  <ProductCard
+    key={item.id}
+    item={item}
+    outOfStock={index === 1} 
+    index={index}   
+  />
+))}
+        </section>
+
+      </div>
+
+      <Footer />
+    </>
   );
 }
